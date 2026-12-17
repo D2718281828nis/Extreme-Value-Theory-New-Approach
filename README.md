@@ -186,6 +186,8 @@ scripts/fetch_data.py            download, provenance, and checksum checks
 scripts/run_all.py               one runner for the three applications; optional ECG via --only ecg
 scripts/compare_results.py       reference-output verification (fold MD5 first)
 scripts/check_sync_with_r1.py    reference vs the dissertation core (dissertation-calculations)
+src/baseline_comparison.py       § 3.16: POT/GPD vs empirical quantile, median + MAD and CUSUM at one false-alarm budget
+src/baseline_report.py           its tables (reference_results/baselines/report.md)
 tests/                           fold composition; reference sync and ECG feature parsing
 examples/{A_aviation,B_brain,C_finance,D_ecg}/README.md   bilingual case documents
 demo/quickstart.py               simplest end-to-end demo
@@ -238,6 +240,32 @@ python scripts/check_sync_with_r1.py --r1 ../dissertation-calculations
   matches the core on every one of its keys: brain 412, aviation 489, finance 484, with identical `folds.csv` MD5
   ([`reference_results/R1_SYNC.json`](reference_results/R1_SYNC.json)). This repository's own additions (toy brain
   data, occlusion of all aviation modules) only add new keys.
+
+## Baselines at the same false-alarm budget (§ 3.16)
+
+Does the POT/GPD threshold detect earlier, or miss less, than simple rules at a comparable false-alarm rate? On the
+same anomaly score of each application, POT/GPD is compared with three alternatives: an empirical upper quantile and a
+median + k·MAD threshold, both using the same rule of r exceedances in a row, and a one-sided CUSUM. Background,
+calibration and held-out periods are fixed before scoring. Every detector is tuned on normal calibration data to the
+same false-alarm budget and frozen before it is evaluated. Delays are counted from the moment the alarm is emitted.
+Protocol, missing labels and results: [`BASELINES.md`](BASELINES.md). Tables:
+[`reference_results/baselines/report.md`](reference_results/baselines/report.md).
+
+```bash
+OMP_NUM_THREADS=1 python src/baseline_comparison.py --out results/baselines   # about 35 s
+```
+
+The code is copied unchanged from the dissertation core. Run here, it gives outputs identical to the core's.
+
+* **Aviation (100 engines, engine-level cross-fitting).** POT and the empirical quantile cannot meet the budget of one
+  false alarm per 1000 healthy cycles: with 30 background cycles both thresholds are capped near the background maximum.
+  Median + MAD and CUSUM meet it. CUSUM gives the longest median lead time: 103 cycles, against 86 for POT.
+* **Brain (one seizure).** After calibration, POT, the quantile and MAD give the same cutoff and detect the seizure
+  23.6 s after onset. CUSUM detects it after 41.6 s. This is one case, not an estimate of performance.
+* **Finance.** No independently defined event dates exist, so only held-out alarms are compared. The three threshold
+  rules give identical alarms.
+
+At a comparable false-alarm rate, POT/GPD does not improve delay or miss rate in any of the three applications.
 
 ## What stays in the dissertation core
 

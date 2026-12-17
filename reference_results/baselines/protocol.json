@@ -1,0 +1,116 @@
+{
+ "protocol": {
+  "brain": {
+   "unit": "s",
+   "score": "brain_seeg_pipeline.indicator: Mahalanobis (Ledoit–Wolf) of 1–67 Hz band log-power, fitted on background",
+   "onset_s": 10396.445,
+   "event_end_s": 10452,
+   "background": [
+    0,
+    3600
+   ],
+   "calibration": [
+    3600,
+    7200
+   ],
+   "test": [
+    7200,
+    10550
+   ],
+   "r": 3,
+   "u_q": 0.8,
+   "refractory": 60,
+   "event_window": "alarm emitted in [onset − 60 s, 10452 s] (published SEIZ window); delay = emission − onset",
+   "early_zone": "alarm episodes starting in [onset − 300 s, onset − 60 s): early, neither FA nor detection",
+   "normal_test": "[7200 s, onset − 300 s); alarms after 10452 s (postictal) are not counted",
+   "budget": {
+    "target": 0.2,
+    "per": 3600.0,
+    "label": "false alarms per hour"
+   },
+   "nominal": {
+    "p": 0.001,
+    "cusum_h": 5.0
+   },
+   "emission_time": "end of the 1-s window in which the rule completes: (i + 1) s"
+  },
+  "aviation": {
+   "unit": "cycle",
+   "score": "aviation_cmapss_pipeline.health_indicator(X, 30): Mahalanobis of 14 sensors fitted on cycles 1–30",
+   "background_cycles": [
+    1,
+    30
+   ],
+   "healthy_cycles": [
+    31,
+    60
+   ],
+   "monitoring": "cycle 61 to failure",
+   "r": 3,
+   "u_q": 0.8,
+   "refractory": 10,
+   "split": "engines permuted with RandomState(2026), halves A/B; 2-fold cross-fitting (calibrate on A, test on B and vice versa)",
+   "event": "failure = last cycle; detection = first alarm emitted at cycle ≥ 61; lead = life − emission cycle",
+   "early": "first monitoring alarm with RUL at emission > 125 cycles (outside the conventional piecewise-linear degradation zone)",
+   "false_alarm": "alarm episodes emitted in cycles 31–60 (assumed healthy; C-MAPSS has no degradation-onset labels)",
+   "budget": {
+    "target": 1.0,
+    "per": 1000.0,
+    "label": "false alarms per 1000 healthy engine-cycles"
+   },
+   "nominal": {
+    "p": 0.001,
+    "cusum_h": 5.0
+   },
+   "bootstrap": 2000,
+   "split_seed": 2026
+  },
+  "finance": {
+   "unit": "trading day",
+   "score": "market loss L_t = −mean log return of 470 stocks (finance_sp500_pipeline)",
+   "background": [
+    0,
+    250
+   ],
+   "calibration": [
+    250,
+    500
+   ],
+   "test": [
+    500,
+    null
+   ],
+   "r": 1,
+   "u_q": 0.9,
+   "refractory": 0,
+   "cluster_gaps": [
+    1,
+    5,
+    10,
+    20,
+    40
+   ],
+   "events": "no independently defined event dates in the data: event-level metrics are not reported",
+   "budget": {
+    "target": 0.002,
+    "per": 1.0,
+    "label": "alarms per trading day"
+   },
+   "nominal": {
+    "p": 0.002,
+    "cusum_h": 5.0
+   }
+  }
+ },
+ "detectors": {
+  "pot": "tail prob p = 1 − γ",
+  "quantile": "tail prob p (quantile 1 − p)",
+  "mad": "k (× 1.4826·MAD)",
+  "cusum": "h (K = 0.5)"
+ },
+ "cusum_K": 0.5,
+ "same_cutoff_rel": 0.01,
+ "git_head": "0a2c2a08ccb38eabef85afbf315126deb176901b",
+ "script_md5": "c3bd39ab142461a7edc971d38eab1872",
+ "written": "2026-12-18 00:41:49"
+}
